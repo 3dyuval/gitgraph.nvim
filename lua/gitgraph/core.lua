@@ -1031,4 +1031,19 @@ function M._gitgraph(raw_commits, opt, sym, fields)
   return graph, lines, highlights, head_loc, found_bi_crossing
 end
 
+---Stable public API for rendering gitgraph data.
+---Returns only the data needed for custom rendering (lines, highlights, cursor position).
+---@param config I.GGConfig
+---@param options I.DrawOptions
+---@param args I.GitLogArgs
+---@return {lines: string[], highlights: I.Highlight[], head_commit: integer?}
+function M.render_data(config, options, args)
+  local graph, lines, highlights, head_loc = M.gitgraph(config, options, args)
+  return {
+    lines = lines,
+    highlights = highlights,
+    head_commit = head_loc,
+  }
+end
+
 return M
