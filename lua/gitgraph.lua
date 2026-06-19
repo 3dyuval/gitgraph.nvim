@@ -29,6 +29,27 @@ function M.draw(options, args)
   return require('gitgraph.draw').draw(M.config, options, args)
 end
 
+---@class I.RenderData
+---@field graph I.Row[] Row model; `graph[i]` maps 1:1 to `lines[i]`.
+---@field lines string[] Rendered rail text, one entry per row.
+---@field highlights I.Highlight[] 1-based `row`/`start`/`stop` highlight spans.
+---@field head_loc integer? Buffer line (1-based) of HEAD, if found.
+
+--- Low-level render: compute the graph data without touching any buffer.
+---
+--- This is the stable surface for integrations (e.g. diffview) that want to
+--- draw the rail themselves. Unlike `M.draw`, it creates no buffer, sets no
+--- options, and installs no mappings -- it just returns the data tuple from
+--- `core.gitgraph` packaged as `I.RenderData`.
+---@param args? I.GitLogArgs Defaults to `{ all = true, max_count = 1024 }`.
+---@param options? I.DrawOptions Defaults to `{}`.
+---@return I.RenderData
+function M.render_data(args, options)
+  args = vim.tbl_extend('keep', args or {}, { all = true, max_count = 1024 })
+  local graph, lines, highlights, head_loc = require('gitgraph.core').gitgraph(M.config, options or {}, args)
+  return { graph = graph, lines = lines, highlights = highlights, head_loc = head_loc }
+end
+
 --- Tests the gitgraph plugin
 function M.test()
   local lines, _failure = require('gitgraph.tests').run_tests(M.config.symbols, M.config.format.fields)
